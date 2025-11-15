@@ -1,0 +1,56 @@
+version: '3.9'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672" 
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  producer:
+    build:
+      context: .
+      dockerfile: Producer/Dockerfile
+    container_name: producer
+    environment:
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__User=guest
+      - RabbitMq__Pass=guest
+      - RabbitMq__Port=5672
+    depends_on:
+      - rabbitmq
+    restart: always
+
+  consumer1:
+    build:
+      context: .
+      dockerfile: Consumer/Dockerfile
+    container_name: consumer1
+    environment:
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__User=guest
+      - RabbitMq__Pass=guest
+      - RabbitMq__Port=5672
+      - CONSUMER_NAME=consumer1
+    depends_on:
+      - rabbitmq
+    restart: always
+
+  consumer2:
+    build:
+      context: .
+      dockerfile: Consumer/Dockerfile
+    container_name: consumer2
+    environment:
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__User=guest
+      - RabbitMq__Pass=guest
+      - RabbitMq__Port=5672
+      - CONSUMER_NAME=consumer2
+    depends_on:
+      - rabbitmq
+    restart: always
